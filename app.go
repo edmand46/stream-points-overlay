@@ -66,14 +66,17 @@ func (a *App) GetAppState() AppState {
 }
 
 func (a *App) SaveConfig(cfg AppConfig) (AppState, error) {
-	oldPort := a.config.Config().OverlayPort
-	if err := a.config.Save(cfg); err != nil {
-		return a.state(nil), err
-	}
-	if cfg.OverlayPort != oldPort {
+	oldCfg := a.config.Config()
+	if cfg.OverlayPort != oldCfg.OverlayPort {
 		if err := a.overlay.Start(cfg.OverlayPort); err != nil {
 			return a.state(nil), err
 		}
+	}
+	if err := a.config.Save(cfg); err != nil {
+		if cfg.OverlayPort != oldCfg.OverlayPort {
+			_ = a.overlay.Start(oldCfg.OverlayPort)
+		}
+		return a.state(nil), err
 	}
 	return a.state(nil), nil
 }

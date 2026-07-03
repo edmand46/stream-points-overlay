@@ -45,7 +45,6 @@ func (s *OverlayServer) Start(port int) error {
 	if s.server != nil && s.port == port {
 		return nil
 	}
-	_ = s.Stop(context.Background())
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("/overlay", s.handleOverlay)
@@ -65,6 +64,7 @@ func (s *OverlayServer) Start(port int) error {
 	if err != nil {
 		return err
 	}
+	_ = s.Stop(context.Background())
 	s.server = server
 	s.port = port
 	go func() {
@@ -79,6 +79,7 @@ func (s *OverlayServer) Stop(ctx context.Context) error {
 	}
 	err := s.server.Shutdown(ctx)
 	s.server = nil
+	s.port = 0
 	return err
 }
 

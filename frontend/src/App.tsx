@@ -158,6 +158,13 @@ function App() {
         setUpdate(result);
     }
 
+    async function setPrereleaseUpdates(enabled: boolean) {
+        if (!config) return;
+        const next = {...config, includePrereleaseUpdates: enabled} as main.AppConfig;
+        patchConfig({includePrereleaseUpdates: enabled});
+        await withBusy(() => persist(next, 'Update channel saved'));
+    }
+
     async function installUpdate() {
         if (!update) return;
         const result = await withBusy(() => DownloadAndInstallUpdate(update), 'Installer launched');
@@ -226,7 +233,7 @@ function App() {
 
                 <Panel title="Updates" icon={<Download size={18}/>}>
                     <label className="toggle">
-                        <input type="checkbox" checked={config.includePrereleaseUpdates} onChange={(e) => patchConfig({includePrereleaseUpdates: e.target.checked})}/>
+                        <input type="checkbox" checked={config.includePrereleaseUpdates} onChange={(e) => void setPrereleaseUpdates(e.target.checked)}/>
                         Prereleases
                     </label>
                     <div className="actions">
