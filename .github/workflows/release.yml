@@ -1,0 +1,86 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+env:
+  NODE_OPTIONS: --max-old-space-size=4096
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify tag is on master
+        shell: bash
+        run: |
+          git fetch origin master
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/master
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install build tools
+        shell: pwsh
+        run: |
+          go install github.com/wailsapp/wails/v2/cmd/wails@v2.12.0
+          choco install nsis -y --no-progress
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Stamp release version
+        shell: pwsh
+        run: |
+          $version = "${{ github.ref_name }}".TrimStart("v")
+          $json = Get-Content wails.json | ConvertFrom-Json
+          $json.info.productVersion = $version
+          $json | ConvertTo-Json -Depth 8 | Set-Content wails.json
+
+      - name: Build portable executable
+        shell: pwsh
+        run: |
+          wails build -clean -platform windows/amd64 -webview2 download -ldflags "-X main.appVersion=${{ github.ref_name }}" -o StreamPointsOverlay.exe
+          New-Item -ItemType Directory -Force release | Out-Null
+          Copy-Item build/bin/StreamPointsOverlay.exe release/StreamPointsOverlay-${{ github.ref_name }}-windows-amd64.exe
+
+      - name: Build NSIS installer
+        shell: pwsh
+        run: |
+          wails build -clean -platform windows/amd64 -webview2 download -ldflags "-X main.appVersion=${{ github.ref_name }}" -nsis
+          $installer = Get-ChildItem build/bin/*installer.exe | Select-Object -First 1
+          Copy-Item $installer.FullName release/StreamPointsOverlay-${{ github.ref_name }}-windows-amd64-setup.exe
+
+      - name: Checksums
+        shell: pwsh
+        run: |
+          Get-ChildItem release/* | ForEach-Object {
+            $hash = Get-FileHash $_.FullName -Algorithm SHA256
+            "$($hash.Hash.ToLower())  $($_.Name)"
+          } | Set-Content release/checksums.txt
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          files: |
+            release/StreamPointsOverlay-${{ github.ref_name }}-windows-amd64.exe
+            release/StreamPointsOverlay-${{ github.ref_name }}-windows-amd64-setup.exe
+            release/checksums.txt

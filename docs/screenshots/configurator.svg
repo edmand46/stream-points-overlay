@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#17212b"/>
+      <stop offset=".48" stop-color="#101820"/>
+      <stop offset="1" stop-color="#2b1d28"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="24" flood-color="#000000" flood-opacity=".32"/>
+    </filter>
+  </defs>
+  <rect width="1440" height="900" fill="url(#bg)"/>
+  <rect x="38" y="30" width="1364" height="840" rx="20" fill="#0a1016" opacity=".56"/>
+  <text x="70" y="82" fill="#f7fbfc" font-family="Segoe UI, Arial" font-size="34" font-weight="700">StreamPoints Overlay</text>
+  <text x="70" y="112" fill="#9fb1b7" font-family="Segoe UI, Arial" font-size="16">http://127.0.0.1:38427/overlay</text>
+  <g font-family="Segoe UI, Arial" font-size="15">
+    <rect x="1010" y="52" width="92" height="32" rx="16" fill="none" stroke="#286e5b"/>
+    <text x="1031" y="73" fill="#8ee7c6">Twitch</text>
+    <rect x="1118" y="52" width="110" height="32" rx="16" fill="none" stroke="#286e5b"/>
+    <text x="1139" y="73" fill="#8ee7c6">EventSub</text>
+    <rect x="1244" y="52" width="94" height="32" rx="16" fill="none" stroke="#286e5b"/>
+    <text x="1266" y="73" fill="#8ee7c6">Overlay</text>
+  </g>
+  <g filter="url(#shadow)">
+    <rect x="70" y="142" width="572" height="142" rx="10" fill="#0f171f" stroke="#263744"/>
+    <rect x="662" y="142" width="322" height="142" rx="10" fill="#0f171f" stroke="#263744"/>
+    <rect x="1004" y="142" width="334" height="142" rx="10" fill="#0f171f" stroke="#263744"/>
+  </g>
+  <text x="96" y="178" fill="#f7fbfc" font-family="Segoe UI, Arial" font-size="20" font-weight="700">Twitch</text>
+  <rect x="96" y="196" width="360" height="40" rx="8" fill="#101820" stroke="#334755"/>
+  <text x="112" y="222" fill="#9fb1b7" font-family="Segoe UI, Arial" font-size="15">Twitch Client ID</text>
+  <rect x="466" y="196" width="80" height="40" rx="8" fill="#18242e" stroke="#3a4e5e"/>
+  <text x="491" y="222" fill="#f7fbfc" font-family="Segoe UI, Arial" font-size="15">Save</text>
+  <rect x="96" y="246" width="96" height="30" rx="7" fill="#17352f" stroke="#286e5b"/>
+  <text x="119" y="267" fill="#8ee7c6" font-family="Segoe UI, Arial" font-size="14">Connect</text>
+  <rect x="202" y="246" width="92" height="30" rx="7" fill="#18242e" stroke="#3a4e5e"/>
+  <text x="225" y="267" fill="#f7fbfc" font-family="Segoe UI, Arial" font-size="14">Rewards</text>
+  <text x="688" y="178" fill="#f7fbfc" font-family="Segoe UI, Arial" font-size="20" font-weight="700">OBS</text>
+  <rect x="688" y="196" width="116" height="40" rx="8" fill="#101820" stroke="#334755"/>
+  <text x="721" y="222" fill="#f7fbfc" font-family="Segoe UI, Arial" font-size="15">38427</text>
+  <rect x="816" y="196" width="86" height="40" rx="8" fill="#18242e" stroke="#3a4e5e"/>
+  <text x="844" y="222" fill="#f7fbfc" font-family="Segoe UI, Arial" font-size="15">Apply</text>
+  <rect x="688" y="246" width="86" height="30" rx="7" fill="#3a2437" stroke="#a85576"/>
+  <text x="717" y="267" fill="#ffc7d8" font-family="Segoe UI, Arial" font-size="14">Test</text>
+  <text x="1030" y="178" fill="#f7fbfc" font-family="Segoe UI, Arial" font-size="20" font-weight="700">Updates</text>
+  <rect x="1030" y="196" width="118" height="40" rx="8" fill="#18242e" stroke="#3a4e5e"/>
+  <text x="1068" y="222" fill="#f7fbfc" font-family="Segoe UI, Arial" font-size="15">Check</text>
+  <rect x="1158" y="196" width="118" height="40" rx="8" fill="#18242e" stroke="#3a4e5e"/>
+  <text x="1192" y="222" fill="#f7fbfc" font-family="Segoe UI, Arial" font-size="15">Install</text>
+  <g filter="url(#shadow)">
+    <rect x="70" y="312" width="218" height="488" rx="10" fill="#0f171f" stroke="#263744"/>
+    <rect x="308" y="312" width="650" height="488" rx="10" fill="#0f171f" stroke="#263744"/>
+    <rect x="978" y="312" width="360" height="488" rx="10" fill="#0f171f" stroke="#263744"/>
+  </g>
+  <g font-family="Segoe UI, Arial">
+    <rect x="90" y="334" width="178" height="42" rx="8" fill="#17352f" stroke="#3bbf9c"/>
+    <text x="112" y="361" fill="#f7fbfc" font-size="15">Default style</text>
+    <rect x="90" y="386" width="178" height="42" rx="8" fill="#18242e" stroke="#334755"/>
+    <text x="112" y="413" fill="#f7fbfc" font-size="15">Hydrate</text>
+    <text x="232" y="413" fill="#9fb1b7" font-size="14">420</text>
+    <rect x="90" y="438" width="178" height="42" rx="8" fill="#18242e" stroke="#334755"/>
+    <text x="112" y="465" fill="#f7fbfc" font-size="15">Stretch</text>
+    <text x="232" y="465" fill="#9fb1b7" font-size="14">750</text>
+    <rect x="90" y="490" width="178" height="42" rx="8" fill="#18242e" stroke="#334755"/>
+    <text x="112" y="517" fill="#f7fbfc" font-size="15">Sound Alert</text>
+    <text x="232" y="517" fill="#9fb1b7" font-size="14">1500</text>
+  </g>
+  <text x="338" y="358" fill="#f7fbfc" font-family="Segoe UI, Arial" font-size="26" font-weight="700">Default style</text>
+  <text x="338" y="384" fill="#9fb1b7" font-family="Segoe UI, Arial" font-size="15">Twitch reward image · alert-pop.mp3</text>
+  <g font-family="Segoe UI, Arial" font-size="14">
+    <text x="338" y="432" fill="#b9c8cd">Template</text>
+    <rect x="338" y="442" width="280" height="42" rx="8" fill="#101820" stroke="#334755"/>
+    <text x="354" y="469" fill="#f7fbfc">{user} redeemed {reward}</text>
+    <text x="638" y="432" fill="#b9c8cd">Duration</text>
+    <rect x="638" y="442" width="180" height="42" rx="8" fill="#101820" stroke="#334755"/>
+    <text x="704" y="469" fill="#f7fbfc">8000</text>
+    <text x="338" y="524" fill="#b9c8cd">Background</text>
+    <rect x="338" y="534" width="126" height="42" rx="8" fill="#2e1263" stroke="#334755"/>
+    <text x="494" y="524" fill="#b9c8cd">Text</text>
+    <rect x="494" y="534" width="126" height="42" rx="8" fill="#ffffff" stroke="#334755"/>
+    <text x="650" y="524" fill="#b9c8cd">Accent</text>
+    <rect x="650" y="534" width="126" height="42" rx="8" fill="#7c3aed" stroke="#334755"/>
+    <text x="338" y="616" fill="#b9c8cd">Animation</text>
+    <rect x="338" y="626" width="180" height="42" rx="8" fill="#101820" stroke="#334755"/>
+    <text x="408" y="653" fill="#f7fbfc">Pop</text>
+    <text x="548" y="616" fill="#b9c8cd">Confetti</text>
+    <rect x="548" y="626" width="180" height="42" rx="8" fill="#101820" stroke="#334755"/>
+    <text x="604" y="653" fill="#f7fbfc">User color</text>
+  </g>
+  <rect x="338" y="716" width="100" height="36" rx="8" fill="#18242e" stroke="#3a4e5e"/>
+  <text x="369" y="740" fill="#f7fbfc" font-family="Segoe UI, Arial" font-size="14">Image</text>
+  <rect x="450" y="716" width="100" height="36" rx="8" fill="#18242e" stroke="#3a4e5e"/>
+  <text x="481" y="740" fill="#f7fbfc" font-family="Segoe UI, Arial" font-size="14">Sound</text>
+  <rect x="998" y="338" width="320" height="374" rx="10" fill="#0c1118" stroke="#263744"/>
+  <path d="M998 394 H1318 M998 450 H1318 M998 506 H1318 M998 562 H1318 M998 618 H1318 M1054 338 V712 M1110 338 V712 M1166 338 V712 M1222 338 V712 M1278 338 V712" stroke="#ffffff" stroke-opacity=".05"/>
+  <g filter="url(#shadow)">
+    <rect x="1032" y="466" width="250" height="112" rx="22" fill="#2e1263"/>
+    <rect x="1052" y="488" width="68" height="68" rx="12" fill="#101820" stroke="#7c3aed"/>
+    <circle cx="1086" cy="522" r="22" fill="#7c3aed"/>
+    <text x="1138" y="515" fill="#ffffff" font-family="Segoe UI, Arial" font-size="28" font-weight="700">demo_viewer</text>
+    <text x="1138" y="548" fill="#ffffff" font-family="Segoe UI, Arial" font-size="20">Hydrate</text>
+  </g>
+  <text x="1068" y="752" fill="#c4d4d8" font-family="Segoe UI, Arial" font-size="15">Confetti: user color</text>
+  <text x="1242" y="752" fill="#c4d4d8" font-family="Segoe UI, Arial" font-size="15">Volume: 60%</text>
+</svg>

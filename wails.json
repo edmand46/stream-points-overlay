@@ -1,0 +1,20 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "StreamPointsOverlay",
+  "outputfilename": "StreamPointsOverlay",
+  "frontend:install": "npm install",
+  "frontend:build": "npm run build",
+  "frontend:dev:watcher": "npm run dev",
+  "frontend:dev:serverUrl": "auto",
+  "author": {
+    "name": "edmand46",
+    "email": "theedison4@gmail.com"
+  },
+  "info": {
+    "companyName": "edmand46",
+    "productName": "StreamPoints Overlay",
+    "productVersion": "0.1.0",
+    "copyright": "Copyright © 2026 edmand46",
+    "comments": "Local Twitch channel points overlay configurator built with Wails."
+  }
+}
