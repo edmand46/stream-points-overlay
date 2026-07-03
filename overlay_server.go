@@ -6,7 +6,9 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"net/url"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 
@@ -28,14 +30,41 @@ func NewOverlayServer(config *ConfigService) *OverlayServer {
 		clients: map[*websocket.Conn]struct{}{},
 		upgrader: websocket.Upgrader{
 			CheckOrigin: func(r *http.Request) bool {
-				host, _, err := net.SplitHostPort(r.Host)
-				if err != nil {
-					host = r.Host
-				}
-				return host == "127.0.0.1" || host == "localhost"
+				return sameLocalWebSocketOrigin(r)
 			},
 		},
 	}
+}
+
+func sameLocalWebSocketOrigin(r *http.Request) bool {
+	if !isLocalHost(r.Host) {
+		return false
+	}
+	origin := r.Header.Get("Origin")
+	if origin == "" {
+		return true
+	}
+	parsed, err := url.Parse(origin)
+	if err != nil {
+		return false
+	}
+	if parsed.Scheme != "http" && parsed.Scheme != "https" {
+		return false
+	}
+	return isLocalHost(parsed.Host) && strings.EqualFold(parsed.Host, r.Host)
+}
+
+func isLocalHost(hostport string) bool {
+	host, _, err := net.SplitHostPort(hostport)
+	if err != nil {
+		host = hostport
+	}
+	host = strings.Trim(strings.ToLower(host), "[]")
+	if host == "localhost" {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
 }
 
 func (s *OverlayServer) Start(port int) error {

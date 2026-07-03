@@ -10,7 +10,7 @@ const (
 )
 
 var (
-	appVersion = "0.1.1"
+	appVersion = "0.1.2"
 	repoOwner  = "edmand46"
 	repoName   = "stream-points-overlay"
 )
