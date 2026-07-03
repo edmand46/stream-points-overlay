@@ -1,7 +1,5 @@
 package main
 
-import "time"
-
 const (
 	appName          = "StreamPoints Overlay"
 	defaultPort      = 38427
@@ -63,25 +61,25 @@ type AlertStyle struct {
 }
 
 type Asset struct {
-	ID        string    `json:"id"`
-	Kind      string    `json:"kind"`
-	Name      string    `json:"name"`
-	Path      string    `json:"path"`
-	MIME      string    `json:"mime"`
-	Size      int64     `json:"size"`
-	CreatedAt time.Time `json:"createdAt"`
+	ID        string `json:"id"`
+	Kind      string `json:"kind"`
+	Name      string `json:"name"`
+	Path      string `json:"path"`
+	MIME      string `json:"mime"`
+	Size      int64  `json:"size"`
+	CreatedAt string `json:"createdAt"`
 }
 
 type AuthStatus struct {
-	Connected       bool      `json:"connected"`
-	UserID          string    `json:"userId"`
-	UserLogin       string    `json:"userLogin"`
-	DisplayName     string    `json:"displayName"`
-	ExpiresAt       time.Time `json:"expiresAt"`
-	Scopes          []string  `json:"scopes"`
-	Message         string    `json:"message"`
-	NeedsClientID   bool      `json:"needsClientId"`
-	NeedsDeviceAuth bool      `json:"needsDeviceAuth"`
+	Connected       bool     `json:"connected"`
+	UserID          string   `json:"userId"`
+	UserLogin       string   `json:"userLogin"`
+	DisplayName     string   `json:"displayName"`
+	ExpiresAt       string   `json:"expiresAt"`
+	Scopes          []string `json:"scopes"`
+	Message         string   `json:"message"`
+	NeedsClientID   bool     `json:"needsClientId"`
+	NeedsDeviceAuth bool     `json:"needsDeviceAuth"`
 }
 
 type DeviceAuthSession struct {
@@ -119,7 +117,7 @@ type AlertEvent struct {
 	RewardCost  int        `json:"rewardCost"`
 	RewardImage string     `json:"rewardImage"`
 	Style       AlertStyle `json:"style"`
-	CreatedAt   time.Time  `json:"createdAt"`
+	CreatedAt   string     `json:"createdAt"`
 }
 
 type UpdateResult struct {

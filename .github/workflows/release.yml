@@ -40,6 +40,12 @@ jobs:
         run: |
           go install github.com/wailsapp/wails/v2/cmd/wails@v2.12.0
           choco install nsis -y --no-progress
+          $nsisBin = "${env:ProgramFiles(x86)}\NSIS"
+          if (!(Test-Path "$nsisBin\makensis.exe")) {
+            throw "makensis.exe was not found at $nsisBin"
+          }
+          Add-Content $env:GITHUB_PATH $nsisBin
+          & "$nsisBin\makensis.exe" /VERSION
 
       - name: Install frontend dependencies
         working-directory: frontend
@@ -65,6 +71,9 @@ jobs:
         run: |
           wails build -clean -platform windows/amd64 -webview2 download -ldflags "-X main.appVersion=${{ github.ref_name }}" -nsis
           $installer = Get-ChildItem build/bin/*installer.exe | Select-Object -First 1
+          if ($null -eq $installer) {
+            throw "Wails did not produce an NSIS installer in build/bin"
+          }
           Copy-Item $installer.FullName release/StreamPointsOverlay-${{ github.ref_name }}-windows-amd64-setup.exe
 
       - name: Checksums

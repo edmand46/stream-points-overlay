@@ -42,8 +42,7 @@ export namespace main {
 	    rewardCost: number;
 	    rewardImage: string;
 	    style: AlertStyle;
-	    // Go type: time
-	    createdAt: any;
+	    createdAt: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new AlertEvent(source);
@@ -60,7 +59,7 @@ export namespace main {
 	        this.rewardCost = source["rewardCost"];
 	        this.rewardImage = source["rewardImage"];
 	        this.style = this.convertValues(source["style"], AlertStyle);
-	        this.createdAt = this.convertValues(source["createdAt"], null);
+	        this.createdAt = source["createdAt"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -89,8 +88,7 @@ export namespace main {
 	    path: string;
 	    mime: string;
 	    size: number;
-	    // Go type: time
-	    createdAt: any;
+	    createdAt: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new Asset(source);
@@ -104,26 +102,8 @@ export namespace main {
 	        this.path = source["path"];
 	        this.mime = source["mime"];
 	        this.size = source["size"];
-	        this.createdAt = this.convertValues(source["createdAt"], null);
+	        this.createdAt = source["createdAt"];
 	    }
-	
-		convertValues(a: any, classs: any, asMap: boolean = false): any {
-		    if (!a) {
-		        return a;
-		    }
-		    if (a.slice && a.map) {
-		        return (a as any[]).map(elem => this.convertValues(elem, classs));
-		    } else if ("object" === typeof a) {
-		        if (asMap) {
-		            for (const key of Object.keys(a)) {
-		                a[key] = new classs(a[key]);
-		            }
-		            return a;
-		        }
-		        return new classs(a);
-		    }
-		    return a;
-		}
 	}
 	export class AppConfig {
 	    version: number;
@@ -286,8 +266,7 @@ export namespace main {
 	    userId: string;
 	    userLogin: string;
 	    displayName: string;
-	    // Go type: time
-	    expiresAt: any;
+	    expiresAt: string;
 	    scopes: string[];
 	    message: string;
 	    needsClientId: boolean;
@@ -303,30 +282,12 @@ export namespace main {
 	        this.userId = source["userId"];
 	        this.userLogin = source["userLogin"];
 	        this.displayName = source["displayName"];
-	        this.expiresAt = this.convertValues(source["expiresAt"], null);
+	        this.expiresAt = source["expiresAt"];
 	        this.scopes = source["scopes"];
 	        this.message = source["message"];
 	        this.needsClientId = source["needsClientId"];
 	        this.needsDeviceAuth = source["needsDeviceAuth"];
 	    }
-	
-		convertValues(a: any, classs: any, asMap: boolean = false): any {
-		    if (!a) {
-		        return a;
-		    }
-		    if (a.slice && a.map) {
-		        return (a as any[]).map(elem => this.convertValues(elem, classs));
-		    } else if ("object" === typeof a) {
-		        if (asMap) {
-		            for (const key of Object.keys(a)) {
-		                a[key] = new classs(a[key]);
-		            }
-		            return a;
-		        }
-		        return new classs(a);
-		    }
-		    return a;
-		}
 	}
 	export class AppState {
 	    config: AppConfig;

@@ -97,7 +97,7 @@ func (s *TwitchService) SendTestAlert() AlertEvent {
 		RewardCost:  420,
 		RewardImage: "https://static-cdn.jtvnw.net/community-goal-images/default-2.png",
 		Style:       s.config.ResolveStyle("demo-reward"),
-		CreatedAt:   time.Now(),
+		CreatedAt:   time.Now().UTC().Format(time.RFC3339),
 	}
 	s.overlay.Broadcast(event)
 	if s.app != nil && s.app.ctx != nil {
@@ -262,7 +262,7 @@ func (s *TwitchService) handleNotification(ctx context.Context, raw json.RawMess
 		RewardCost:  payload.Event.Reward.Cost,
 		RewardImage: reward.ImageURL,
 		Style:       s.config.ResolveStyle(payload.Event.Reward.ID),
-		CreatedAt:   time.Now(),
+		CreatedAt:   time.Now().UTC().Format(time.RFC3339),
 	}
 	s.overlay.Broadcast(event)
 	if s.app != nil && s.app.ctx != nil {

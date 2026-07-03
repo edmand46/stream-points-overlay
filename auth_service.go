@@ -46,7 +46,7 @@ func (s *AuthService) Status(clientID string) AuthStatus {
 		}
 	}
 	if !s.token.ExpiresAt.IsZero() {
-		status.ExpiresAt = s.token.ExpiresAt
+		status.ExpiresAt = s.token.ExpiresAt.UTC().Format(time.RFC3339)
 		status.Scopes = s.token.Scopes
 	}
 	return status
@@ -202,16 +202,17 @@ func (s *AuthService) Validate(clientID string) error {
 	if body.ClientID != "" && clientID != "" && body.ClientID != clientID {
 		return fmt.Errorf("stored token belongs to a different Client ID")
 	}
+	expiresAt := time.Now().Add(time.Duration(body.ExpiresIn) * time.Second)
 	s.status = AuthStatus{
 		Connected:   true,
 		UserID:      body.UserID,
 		UserLogin:   body.Login,
 		DisplayName: body.Login,
-		ExpiresAt:   time.Now().Add(time.Duration(body.ExpiresIn) * time.Second),
+		ExpiresAt:   expiresAt.UTC().Format(time.RFC3339),
 		Scopes:      body.Scopes,
 		Message:     "Twitch connected.",
 	}
-	s.token.ExpiresAt = s.status.ExpiresAt
+	s.token.ExpiresAt = expiresAt
 	s.token.Scopes = body.Scopes
 	_ = s.saveToken()
 	return nil

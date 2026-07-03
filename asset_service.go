@@ -68,7 +68,7 @@ func (s *AssetService) ImportPath(kind, source string) (Asset, error) {
 		Path:      target,
 		MIME:      mime.TypeByExtension(ext),
 		Size:      info.Size(),
-		CreatedAt: time.Now(),
+		CreatedAt: time.Now().UTC().Format(time.RFC3339),
 	}
 	if err := s.config.UpsertAsset(asset); err != nil {
 		return Asset{}, err
