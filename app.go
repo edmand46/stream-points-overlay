@@ -83,7 +83,7 @@ func (a *App) SaveConfig(cfg AppConfig) (AppState, error) {
 }
 
 func (a *App) ImportAsset(kind string) (Asset, error) {
-	return a.assets.Import(kind, a)
+	return importAssetWithDialog(a.assets, kind, a)
 }
 
 func (a *App) StartDeviceAuth(clientID string) (DeviceAuthSession, error) {
