@@ -125,13 +125,13 @@ func (s *Server) Stop(ctx context.Context) error {
 		return nil
 	}
 	server := s.server
+	err := server.Shutdown(ctx)
 	s.mu.Lock()
 	for client := range s.clients {
 		_ = client.Close()
 		delete(s.clients, client)
 	}
 	s.mu.Unlock()
-	err := server.Shutdown(ctx)
 	s.server = nil
 	s.port = 0
 	return err
@@ -153,7 +153,11 @@ func (s *Server) Broadcast(event domain.AlertEvent) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	for client := range s.clients {
-		_ = client.SetWriteDeadline(time.Now().Add(websocketWriteTimeout))
+		if err := client.SetWriteDeadline(time.Now().Add(websocketWriteTimeout)); err != nil {
+			_ = client.Close()
+			delete(s.clients, client)
+			continue
+		}
 		if err := client.WriteMessage(websocket.TextMessage, data); err != nil {
 			_ = client.Close()
 			delete(s.clients, client)
