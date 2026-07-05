@@ -26,6 +26,6 @@ export function RevealDataDir():Promise<void>;
 
 export function SaveConfig(arg1:main.AppConfig):Promise<main.AppState>;
 
-export function SendTestAlert():Promise<main.AlertEvent>;
+export function SendTestAlert(arg1:string):Promise<main.AlertEvent>;
 
 export function StartDeviceAuth(arg1:string):Promise<main.DeviceAuthSession>;

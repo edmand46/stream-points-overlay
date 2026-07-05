@@ -50,8 +50,8 @@ export function SaveConfig(arg1) {
   return window['go']['main']['App']['SaveConfig'](arg1);
 }
 
-export function SendTestAlert() {
-  return window['go']['main']['App']['SendTestAlert']();
+export function SendTestAlert(arg1) {
+  return window['go']['main']['App']['SendTestAlert'](arg1);
 }
 
 export function StartDeviceAuth(arg1) {

@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"sync"
 	"time"
 
 	"StreamPointsOverlay/internal/domain"
@@ -18,6 +19,7 @@ import (
 
 type Service struct {
 	client *http.Client
+	mu     sync.RWMutex
 	status domain.AuthStatus
 	token  tokenBundle
 }
@@ -37,9 +39,12 @@ func NewService() *Service {
 }
 
 func (s *Service) Status(clientID string) domain.AuthStatus {
+	s.mu.RLock()
 	status := s.status
+	token := s.token
+	s.mu.RUnlock()
 	status.NeedsClientID = strings.TrimSpace(clientID) == ""
-	status.NeedsDeviceAuth = s.token.AccessToken == ""
+	status.NeedsDeviceAuth = token.AccessToken == ""
 	if status.Message == "" {
 		if status.NeedsClientID {
 			status.Message = "Enter your Twitch Client ID to start."
@@ -47,9 +52,9 @@ func (s *Service) Status(clientID string) domain.AuthStatus {
 			status.Message = "Connect Twitch with the device code flow."
 		}
 	}
-	if !s.token.ExpiresAt.IsZero() {
-		status.ExpiresAt = s.token.ExpiresAt.UTC().Format(time.RFC3339)
-		status.Scopes = s.token.Scopes
+	if !token.ExpiresAt.IsZero() {
+		status.ExpiresAt = token.ExpiresAt.UTC().Format(time.RFC3339)
+		status.Scopes = token.Scopes
 	}
 	return status
 }
@@ -136,21 +141,26 @@ func (s *Service) PollDeviceAuth(clientID, deviceCode string) (domain.AuthStatus
 		return domain.AuthStatus{}, err
 	}
 	if resp.StatusCode == http.StatusBadRequest && strings.Contains(body.Message, "authorization_pending") {
+		s.mu.Lock()
 		s.status.Message = "Waiting for Twitch authorization."
+		s.mu.Unlock()
 		return s.Status(clientID), nil
 	}
 	if resp.StatusCode >= 400 {
 		return domain.AuthStatus{}, fmt.Errorf("device token failed: %s", body.Message)
 	}
 
-	s.token = tokenBundle{
+	token := tokenBundle{
 		AccessToken:  body.AccessToken,
 		RefreshToken: body.RefreshToken,
 		ExpiresAt:    time.Now().Add(time.Duration(body.ExpiresIn) * time.Second),
 		Scopes:       body.Scope,
 		TokenType:    body.TokenType,
 	}
-	if err := s.saveToken(); err != nil {
+	s.mu.Lock()
+	s.token = token
+	s.mu.Unlock()
+	if err := saveToken(token); err != nil {
 		return domain.AuthStatus{}, err
 	}
 	if err := s.Validate(clientID); err != nil {
@@ -160,15 +170,21 @@ func (s *Service) PollDeviceAuth(clientID, deviceCode string) (domain.AuthStatus
 }
 
 func (s *Service) AccessToken(clientID string) (string, error) {
-	if s.token.AccessToken == "" {
+	s.mu.RLock()
+	token := s.token
+	s.mu.RUnlock()
+	if token.AccessToken == "" {
 		return "", fmt.Errorf("Twitch is not connected")
 	}
-	if time.Until(s.token.ExpiresAt) < 5*time.Minute {
+	if time.Until(token.ExpiresAt) < 5*time.Minute {
 		if err := s.Refresh(clientID); err != nil {
 			return "", err
 		}
+		s.mu.RLock()
+		token = s.token
+		s.mu.RUnlock()
 	}
-	return s.token.AccessToken, nil
+	return token.AccessToken, nil
 }
 
 func (s *Service) Validate(clientID string) error {
@@ -198,13 +214,16 @@ func (s *Service) Validate(clientID string) error {
 		return err
 	}
 	if resp.StatusCode >= 400 {
+		s.mu.Lock()
 		s.status = domain.AuthStatus{Message: "Token validation failed: " + body.Message}
+		s.mu.Unlock()
 		return fmt.Errorf("validate token: %s", body.Message)
 	}
 	if body.ClientID != "" && clientID != "" && body.ClientID != clientID {
 		return fmt.Errorf("stored token belongs to a different Client ID")
 	}
 	expiresAt := time.Now().Add(time.Duration(body.ExpiresIn) * time.Second)
+	s.mu.Lock()
 	s.status = domain.AuthStatus{
 		Connected:   true,
 		UserID:      body.UserID,
@@ -216,18 +235,23 @@ func (s *Service) Validate(clientID string) error {
 	}
 	s.token.ExpiresAt = expiresAt
 	s.token.Scopes = body.Scopes
-	_ = s.saveToken()
+	tokenSnapshot := s.token
+	s.mu.Unlock()
+	_ = saveToken(tokenSnapshot)
 	return nil
 }
 
 func (s *Service) Refresh(clientID string) error {
-	if s.token.RefreshToken == "" {
+	s.mu.RLock()
+	refreshToken := s.token.RefreshToken
+	s.mu.RUnlock()
+	if refreshToken == "" {
 		return fmt.Errorf("missing refresh token")
 	}
 	values := url.Values{}
 	values.Set("client_id", clientID)
 	values.Set("grant_type", "refresh_token")
-	values.Set("refresh_token", s.token.RefreshToken)
+	values.Set("refresh_token", refreshToken)
 
 	req, err := http.NewRequest(http.MethodPost, "https://id.twitch.tv/oauth2/token", strings.NewReader(values.Encode()))
 	if err != nil {
@@ -253,29 +277,39 @@ func (s *Service) Refresh(clientID string) error {
 	if resp.StatusCode >= 400 {
 		return fmt.Errorf("refresh token: %s", body.Message)
 	}
+	s.mu.Lock()
 	s.token.AccessToken = body.AccessToken
 	s.token.RefreshToken = body.RefreshToken
 	s.token.ExpiresAt = time.Now().Add(time.Duration(body.ExpiresIn) * time.Second)
 	s.token.Scopes = body.Scope
-	return s.saveToken()
+	tokenSnapshot := s.token
+	s.mu.Unlock()
+	return saveToken(tokenSnapshot)
 }
 
 func (s *Service) SetUser(id, login, displayName string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	s.status.UserID = id
 	s.status.UserLogin = login
 	s.status.DisplayName = displayName
 }
 
 func (s *Service) AccessTokenNoRefresh() (string, error) {
-	if s.token.AccessToken == "" {
+	s.mu.RLock()
+	token := s.token
+	s.mu.RUnlock()
+	if token.AccessToken == "" {
 		return "", fmt.Errorf("Twitch is not connected")
 	}
-	return s.token.AccessToken, nil
+	return token.AccessToken, nil
 }
 
 func (s *Service) Disconnect() error {
+	s.mu.Lock()
 	s.token = tokenBundle{}
 	s.status = domain.AuthStatus{Message: "Twitch disconnected."}
+	s.mu.Unlock()
 	err := keyring.Delete(domain.KeyringService, domain.KeyringTokenUser)
 	if errors.Is(err, keyring.ErrNotFound) {
 		return nil
@@ -288,12 +322,19 @@ func (s *Service) loadToken() error {
 	if err != nil {
 		return err
 	}
-	return json.NewDecoder(bytes.NewBufferString(value)).Decode(&s.token)
+	var token tokenBundle
+	if err := json.NewDecoder(bytes.NewBufferString(value)).Decode(&token); err != nil {
+		return err
+	}
+	s.mu.Lock()
+	s.token = token
+	s.mu.Unlock()
+	return nil
 }
 
-func (s *Service) saveToken() error {
+func saveToken(token tokenBundle) error {
 	var buf bytes.Buffer
-	if err := json.NewEncoder(&buf).Encode(s.token); err != nil {
+	if err := json.NewEncoder(&buf).Encode(token); err != nil {
 		return err
 	}
 	return keyring.Set(domain.KeyringService, domain.KeyringTokenUser, buf.String())
