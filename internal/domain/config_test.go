@@ -17,6 +17,9 @@ func TestDefaultConfigUsesExpectedOverlayDefaults(t *testing.T) {
 	if cfg.DefaultStyle.AccentColor != "#9146ff" {
 		t.Fatalf("AccentColor = %q", cfg.DefaultStyle.AccentColor)
 	}
+	if cfg.DefaultStyle.BackgroundColor != "#1a1a22" {
+		t.Fatalf("BackgroundColor = %q", cfg.DefaultStyle.BackgroundColor)
+	}
 	if !cfg.DefaultStyle.ConfettiEnabled {
 		t.Fatal("ConfettiEnabled = false, want true")
 	}
