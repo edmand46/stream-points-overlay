@@ -305,9 +305,7 @@ func (s *TwitchService) currentUser(ctx context.Context) (twitchUser, error) {
 		return twitchUser{}, fmt.Errorf("get Twitch user: %s", body.Message)
 	}
 	user := twitchUser{ID: body.Data[0].ID, Login: body.Data[0].Login, DisplayName: body.Data[0].DisplayName}
-	s.auth.status.UserID = user.ID
-	s.auth.status.UserLogin = user.Login
-	s.auth.status.DisplayName = user.DisplayName
+	s.auth.SetUser(user.ID, user.Login, user.DisplayName)
 	return user, nil
 }
 

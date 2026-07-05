@@ -260,6 +260,12 @@ func (s *Service) Refresh(clientID string) error {
 	return s.saveToken()
 }
 
+func (s *Service) SetUser(id, login, displayName string) {
+	s.status.UserID = id
+	s.status.UserLogin = login
+	s.status.DisplayName = displayName
+}
+
 func (s *Service) AccessTokenNoRefresh() (string, error) {
 	if s.token.AccessToken == "" {
 		return "", fmt.Errorf("Twitch is not connected")
