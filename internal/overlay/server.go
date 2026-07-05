@@ -25,6 +25,8 @@ import (
 //go:embed fonts/*.woff2
 var overlayFonts embed.FS
 
+const websocketWriteTimeout = 2 * time.Second
+
 type ConfigProvider interface {
 	Config() domain.AppConfig
 	FindAsset(id string) (domain.Asset, bool)
@@ -122,7 +124,14 @@ func (s *Server) Stop(ctx context.Context) error {
 	if s.server == nil {
 		return nil
 	}
-	err := s.server.Shutdown(ctx)
+	server := s.server
+	s.mu.Lock()
+	for client := range s.clients {
+		_ = client.Close()
+		delete(s.clients, client)
+	}
+	s.mu.Unlock()
+	err := server.Shutdown(ctx)
 	s.server = nil
 	s.port = 0
 	return err
@@ -144,6 +153,7 @@ func (s *Server) Broadcast(event domain.AlertEvent) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	for client := range s.clients {
+		_ = client.SetWriteDeadline(time.Now().Add(websocketWriteTimeout))
 		if err := client.WriteMessage(websocket.TextMessage, data); err != nil {
 			_ = client.Close()
 			delete(s.clients, client)
