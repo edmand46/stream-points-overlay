@@ -33,14 +33,15 @@ type ConfigProvider interface {
 }
 
 type Server struct {
-	config    ConfigProvider
-	lifecycle sync.Mutex
-	server    *http.Server
-	upgrader  websocket.Upgrader
-	mu        sync.Mutex
-	clients   map[*websocket.Conn]struct{}
-	port      int
-	stopping  bool
+	config     ConfigProvider
+	lifecycle  sync.Mutex
+	server     *http.Server
+	upgrader   websocket.Upgrader
+	mu         sync.Mutex
+	clients    map[*websocket.Conn]struct{}
+	port       int
+	stopping   bool
+	generation uint64
 }
 
 func NewServer(config ConfigProvider) *Server {
@@ -97,29 +98,35 @@ func (s *Server) Start(port int) error {
 		return nil
 	}
 
-	mux := http.NewServeMux()
-	mux.HandleFunc("/overlay", s.handleOverlay)
-	mux.HandleFunc("/overlay/config", s.handleConfig)
-	mux.HandleFunc("/overlay/events", s.handleEvents)
-	mux.HandleFunc("/overlay/fonts/", s.handleFont)
-	mux.HandleFunc("/assets/", s.handleAsset)
-
-	server := &http.Server{
-		Addr:              fmt.Sprintf("127.0.0.1:%d", port),
-		Handler:           mux,
-		ReadTimeout:       10 * time.Second,
-		WriteTimeout:      10 * time.Second,
-		IdleTimeout:       60 * time.Second,
-		ReadHeaderTimeout: 5 * time.Second,
-	}
-	ln, err := net.Listen("tcp", server.Addr)
+	addr := fmt.Sprintf("127.0.0.1:%d", port)
+	ln, err := net.Listen("tcp", addr)
 	if err != nil {
 		return err
 	}
 	_ = s.stopLocked(context.Background())
 	s.mu.Lock()
 	s.stopping = false
+	s.generation++
+	generation := s.generation
 	s.mu.Unlock()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("/overlay", s.handleOverlay)
+	mux.HandleFunc("/overlay/config", s.handleConfig)
+	mux.HandleFunc("/overlay/events", func(w http.ResponseWriter, r *http.Request) {
+		s.handleEvents(generation, w, r)
+	})
+	mux.HandleFunc("/overlay/fonts/", s.handleFont)
+	mux.HandleFunc("/assets/", s.handleAsset)
+
+	server := &http.Server{
+		Addr:              addr,
+		Handler:           mux,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      10 * time.Second,
+		IdleTimeout:       60 * time.Second,
+		ReadHeaderTimeout: 5 * time.Second,
+	}
 	s.server = server
 	s.port = port
 	go func() {
@@ -142,6 +149,7 @@ func (s *Server) stopLocked(ctx context.Context) error {
 	server := s.server
 	s.mu.Lock()
 	s.stopping = true
+	s.generation++
 	s.mu.Unlock()
 	err := server.Shutdown(ctx)
 	s.mu.Lock()
@@ -195,13 +203,13 @@ func (s *Server) handleConfig(w http.ResponseWriter, r *http.Request) {
 	_ = json.NewEncoder(w).Encode(s.config.Config())
 }
 
-func (s *Server) handleEvents(w http.ResponseWriter, r *http.Request) {
+func (s *Server) handleEvents(generation uint64, w http.ResponseWriter, r *http.Request) {
 	conn, err := s.upgrader.Upgrade(w, r, nil)
 	if err != nil {
 		return
 	}
 	s.mu.Lock()
-	if s.stopping {
+	if s.stopping || generation != s.generation {
 		s.mu.Unlock()
 		_ = conn.Close()
 		return
