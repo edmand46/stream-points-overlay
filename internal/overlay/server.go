@@ -33,13 +33,14 @@ type ConfigProvider interface {
 }
 
 type Server struct {
-	config   ConfigProvider
-	server   *http.Server
-	upgrader websocket.Upgrader
-	mu       sync.Mutex
-	clients  map[*websocket.Conn]struct{}
-	port     int
-	stopping bool
+	config    ConfigProvider
+	lifecycle sync.Mutex
+	server    *http.Server
+	upgrader  websocket.Upgrader
+	mu        sync.Mutex
+	clients   map[*websocket.Conn]struct{}
+	port      int
+	stopping  bool
 }
 
 func NewServer(config ConfigProvider) *Server {
@@ -86,6 +87,9 @@ func isLocalHost(hostport string) bool {
 }
 
 func (s *Server) Start(port int) error {
+	s.lifecycle.Lock()
+	defer s.lifecycle.Unlock()
+
 	if port == 0 {
 		port = domain.DefaultPort
 	}
@@ -112,7 +116,7 @@ func (s *Server) Start(port int) error {
 	if err != nil {
 		return err
 	}
-	_ = s.Stop(context.Background())
+	_ = s.stopLocked(context.Background())
 	s.mu.Lock()
 	s.stopping = false
 	s.mu.Unlock()
@@ -125,6 +129,13 @@ func (s *Server) Start(port int) error {
 }
 
 func (s *Server) Stop(ctx context.Context) error {
+	s.lifecycle.Lock()
+	defer s.lifecycle.Unlock()
+
+	return s.stopLocked(ctx)
+}
+
+func (s *Server) stopLocked(ctx context.Context) error {
 	if s.server == nil {
 		return nil
 	}
@@ -145,7 +156,9 @@ func (s *Server) Stop(ctx context.Context) error {
 }
 
 func (s *Server) URL() string {
+	s.lifecycle.Lock()
 	port := s.port
+	s.lifecycle.Unlock()
 	if port == 0 {
 		port = s.config.Config().OverlayPort
 	}
