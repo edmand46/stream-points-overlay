@@ -33,7 +33,16 @@ func NewApp() *App {
 	app.overlay = NewOverlayServer(app.config)
 	app.twitch = NewTwitchService(app.auth, app.config, app.overlay)
 	app.updates = NewUpdateService()
-	app.twitch.AttachApp(app)
+	app.twitch.OnReceivedAlert(func(event AlertEvent) {
+		if app.ctx != nil {
+			runtime.EventsEmit(app.ctx, "alert:received", event)
+		}
+	})
+	app.twitch.OnTestAlert(func(event AlertEvent) {
+		if app.ctx != nil {
+			runtime.EventsEmit(app.ctx, "alert:test", event)
+		}
+	})
 	return app
 }
 
@@ -117,8 +126,8 @@ func (a *App) RefreshRewards() (AppState, error) {
 	return a.state(nil), err
 }
 
-func (a *App) SendTestAlert() AlertEvent {
-	return a.twitch.SendTestAlert()
+func (a *App) SendTestAlert(rewardID string) AlertEvent {
+	return a.twitch.SendTestAlert(rewardID)
 }
 
 func (a *App) CheckForUpdates() (UpdateResult, error) {
