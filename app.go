@@ -1,6 +1,7 @@
 package main
 
 import (
+	configpkg "StreamPointsOverlay/internal/config"
 	"context"
 	"fmt"
 	"time"
@@ -24,7 +25,7 @@ func NewApp() *App {
 	app := &App{config: config}
 	if err != nil {
 		app.lastErr = err.Error()
-		config = &ConfigService{config: defaultConfig()}
+		config = configpkg.NewServiceAt("")
 		app.config = config
 	}
 	app.assets = NewAssetService(app.config)
