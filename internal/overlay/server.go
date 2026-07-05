@@ -39,6 +39,7 @@ type Server struct {
 	mu       sync.Mutex
 	clients  map[*websocket.Conn]struct{}
 	port     int
+	stopping bool
 }
 
 func NewServer(config ConfigProvider) *Server {
@@ -112,6 +113,9 @@ func (s *Server) Start(port int) error {
 		return err
 	}
 	_ = s.Stop(context.Background())
+	s.mu.Lock()
+	s.stopping = false
+	s.mu.Unlock()
 	s.server = server
 	s.port = port
 	go func() {
@@ -125,6 +129,9 @@ func (s *Server) Stop(ctx context.Context) error {
 		return nil
 	}
 	server := s.server
+	s.mu.Lock()
+	s.stopping = true
+	s.mu.Unlock()
 	err := server.Shutdown(ctx)
 	s.mu.Lock()
 	for client := range s.clients {
@@ -181,6 +188,11 @@ func (s *Server) handleEvents(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.mu.Lock()
+	if s.stopping {
+		s.mu.Unlock()
+		_ = conn.Close()
+		return
+	}
 	s.clients[conn] = struct{}{}
 	s.mu.Unlock()
 
