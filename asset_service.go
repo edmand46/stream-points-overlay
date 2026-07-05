@@ -7,13 +7,7 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
-type AssetService = assetspkg.Service
-
-func NewAssetService(config *ConfigService) *AssetService {
-	return assetspkg.NewService(config)
-}
-
-func importAssetWithDialog(service *AssetService, kind string, app *App) (Asset, error) {
+func importAssetWithDialog(service *assetspkg.Service, kind string, app *App) (Asset, error) {
 	filters := []runtime.FileFilter{}
 	switch kind {
 	case "image":

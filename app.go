@@ -1,7 +1,12 @@
 package main
 
 import (
+	assetspkg "StreamPointsOverlay/internal/assets"
+	authpkg "StreamPointsOverlay/internal/auth"
 	configpkg "StreamPointsOverlay/internal/config"
+	"StreamPointsOverlay/internal/overlay"
+	"StreamPointsOverlay/internal/twitch"
+	updatepkg "StreamPointsOverlay/internal/update"
 	"context"
 	"fmt"
 	"time"
@@ -11,28 +16,28 @@ import (
 
 type App struct {
 	ctx     context.Context
-	config  *ConfigService
-	assets  *AssetService
-	auth    *AuthService
-	twitch  *TwitchService
-	overlay *OverlayServer
-	updates *UpdateService
+	config  *configpkg.Service
+	assets  *assetspkg.Service
+	auth    *authpkg.Service
+	twitch  *twitch.Service
+	overlay *overlay.Server
+	updates *updatepkg.Service
 	lastErr string
 }
 
 func NewApp() *App {
-	config, err := NewConfigService()
+	config, err := configpkg.NewService()
 	app := &App{config: config}
 	if err != nil {
 		app.lastErr = err.Error()
 		config = configpkg.NewServiceAt("")
 		app.config = config
 	}
-	app.assets = NewAssetService(app.config)
-	app.auth = NewAuthService()
-	app.overlay = NewOverlayServer(app.config)
-	app.twitch = NewTwitchService(app.auth, app.config, app.overlay)
-	app.updates = NewUpdateService()
+	app.assets = assetspkg.NewService(app.config)
+	app.auth = authpkg.NewService()
+	app.overlay = overlay.NewServer(app.config)
+	app.twitch = twitch.NewService(app.auth, app.config, app.overlay)
+	app.updates = updatepkg.NewService()
 	app.twitch.OnReceivedAlert(func(event AlertEvent) {
 		if app.ctx != nil {
 			runtime.EventsEmit(app.ctx, "alert:received", event)
