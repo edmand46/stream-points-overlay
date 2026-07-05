@@ -12,15 +12,15 @@ StreamPoints Overlay runs on the streamer's computer and serves a local OBS brow
 http://127.0.0.1:38427/overlay
 ```
 
-The desktop app is the visual configurator. The Go backend handles Twitch OAuth, EventSub, reward metadata, local assets, and GitHub Releases update checks.
+The desktop app is a Creator Studio-style configurator for Twitch auth, reward presets, alert styling, imported media, OBS setup, and update checks. The Go backend handles Twitch OAuth, EventSub, reward metadata, local assets, the local overlay server, and GitHub Releases updates.
 
 ## Features
 
-- Windows-first Wails desktop app.
+- Windows-first Wails desktop app with a dark Creator Studio interface.
 - Twitch Device Code Flow with a user-provided Twitch Client ID.
 - Refresh tokens stored in the OS keyring, not in the JSON config.
 - Channel point redemption alerts through Twitch EventSub WebSockets.
-- Default alert style plus per-reward overrides.
+- Default alert style plus per-reward style presets.
 - Imported images and sounds copied into the app data folder.
 - Local-only OBS overlay server bound to `127.0.0.1`.
 - Manual and startup update checks from GitHub Releases.
@@ -56,11 +56,11 @@ Build the current platform:
 wails build -clean
 ```
 
-Windows release builds are produced by GitHub Actions on `v*` tags from `master`.
+Windows release builds are produced by GitHub Actions on `v*` tags from `master`. The current app version is `0.1.3`.
 
 ## Releases And Updates
 
-Release tags use SemVer-style names such as `v0.1.0`.
+Release tags use SemVer-style names such as `v0.1.3`.
 
 The release workflow builds:
 
