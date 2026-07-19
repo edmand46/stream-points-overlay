@@ -3,7 +3,7 @@ import {Modal} from '../primitives/Modal';
 import {TwitchAuthPanel} from './TwitchAuthPanel';
 import {OverlayPanel} from './OverlayPanel';
 import {UpdatePanel} from './UpdatePanel';
-import {main} from '../../../wailsjs/go/models';
+import {domain} from '../../../wailsjs/go/models';
 
 export function SettingsModal({
     open, onClose,
@@ -27,7 +27,7 @@ export function SettingsModal({
     onApplyPort: () => void;
     onOpenOverlay: () => void;
     onRevealDataDir: () => void;
-    update: main.UpdateResult | null;
+    update: domain.UpdateResult | null;
     version: string;
     includePrerelease: boolean;
     onTogglePrerelease: (enabled: boolean) => void;

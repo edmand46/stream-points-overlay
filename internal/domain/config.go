@@ -14,6 +14,7 @@ func DefaultConfig() AppConfig {
 	return AppConfig{
 		Version:                 ConfigVersion,
 		OverlayPort:             DefaultPort,
+		TwitchClientID:          DefaultTwitchClientID,
 		IncludePrereleaseUpdate: false,
 		DefaultStyle: AlertStyle{
 			TitleTemplate:   "{user} redeemed {reward}",

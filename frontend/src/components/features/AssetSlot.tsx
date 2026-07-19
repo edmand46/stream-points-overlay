@@ -2,12 +2,12 @@ import {ReactNode} from 'react';
 import {Trash2} from 'lucide-react';
 import {Button} from '../primitives/Button';
 import {IconButton} from '../primitives/IconButton';
-import {main} from '../../../wailsjs/go/models';
+import {domain} from '../../../wailsjs/go/models';
 
 export function AssetSlot({icon, label, asset, fallback, onImport, onClear, disabled}: {
     icon: ReactNode;
     label: string;
-    asset?: main.Asset;
+    asset?: domain.Asset;
     fallback: string;
     onImport: () => void;
     onClear: () => void;

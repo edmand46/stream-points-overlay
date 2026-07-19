@@ -1,7 +1,7 @@
 import {ReactNode} from 'react';
 import {ShieldCheck, Sparkles, Volume2} from 'lucide-react';
 import {cx} from '../../lib/cx';
-import {main} from '../../../wailsjs/go/models';
+import {domain} from '../../../wailsjs/go/models';
 
 function formatDuration(ms: number) {
     return `${(ms / 1000).toFixed(ms % 1000 === 0 ? 0 : 1)}s`;
@@ -25,7 +25,7 @@ function Stat({icon, label, value}: { icon: ReactNode; label: string; value: str
 export function PreviewDock({variant, overlayUrl, lastAlert}: {
     variant: 'dock' | 'modal';
     overlayUrl: string;
-    lastAlert: main.AlertEvent | null;
+    lastAlert: domain.AlertEvent | null;
 }) {
     const style = lastAlert?.style;
     return (

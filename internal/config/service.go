@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"StreamPointsOverlay/internal/domain"
 )
@@ -76,6 +77,9 @@ func Normalize(cfg domain.AppConfig) domain.AppConfig {
 	}
 	if cfg.OverlayPort == 0 {
 		cfg.OverlayPort = domain.DefaultPort
+	}
+	if strings.TrimSpace(cfg.TwitchClientID) == "" {
+		cfg.TwitchClientID = domain.DefaultTwitchClientID
 	}
 	if cfg.DefaultStyle.DurationMS == 0 {
 		cfg.DefaultStyle = domain.DefaultConfig().DefaultStyle

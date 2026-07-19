@@ -3,21 +3,21 @@ import {RefreshCw} from 'lucide-react';
 import {Card} from '../primitives/Card';
 import {IconButton} from '../primitives/IconButton';
 import {PresetTile} from './PresetTile';
-import {main} from '../../../wailsjs/go/models';
+import {domain} from '../../../wailsjs/go/models';
 
 interface PresetTileData {
     id: string;
     title: string;
     cost?: number;
     imageUrl?: string;
-    style: main.AlertStyle;
+    style: domain.AlertStyle;
     customized: boolean;
 }
 
 export function PresetGrid({rewards, defaultStyle, rewardOverrides, onTest, onEdit, onRefresh, busy}: {
-    rewards: main.TwitchReward[];
-    defaultStyle: main.AlertStyle;
-    rewardOverrides: Record<string, main.AlertStyle>;
+    rewards: domain.TwitchReward[];
+    defaultStyle: domain.AlertStyle;
+    rewardOverrides: Record<string, domain.AlertStyle>;
     onTest: (id: string) => void;
     onEdit: (id: string) => void;
     onRefresh: () => void;

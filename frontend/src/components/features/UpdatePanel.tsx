@@ -2,10 +2,10 @@ import {Download, ExternalLink, RefreshCw} from 'lucide-react';
 import {Card} from '../primitives/Card';
 import {Button} from '../primitives/Button';
 import {Toggle} from '../primitives/Toggle';
-import {main} from '../../../wailsjs/go/models';
+import {domain} from '../../../wailsjs/go/models';
 
 export function UpdatePanel({update, version, includePrerelease, onTogglePrerelease, onCheck, onInstall, busy}: {
-    update: main.UpdateResult | null;
+    update: domain.UpdateResult | null;
     version: string;
     includePrerelease: boolean;
     onTogglePrerelease: (enabled: boolean) => void;

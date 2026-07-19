@@ -3,17 +3,17 @@ import {Modal} from '../primitives/Modal';
 import {Button} from '../primitives/Button';
 import {StyleBuilder} from './StyleBuilder';
 import {PreviewDock} from './PreviewDock';
-import {main} from '../../../wailsjs/go/models';
+import {domain} from '../../../wailsjs/go/models';
 import {Field} from '../../hooks/useAppState';
 
 export function StyleEditorModal({open, title, style, imageAsset, audioAsset, overlayUrl, lastAlert, onUpdateStyle, onImportAsset, onClearAsset, onTest, onSave, onClose, busy, isDirty}: {
     open: boolean;
     title: string;
-    style: main.AlertStyle | null;
-    imageAsset?: main.Asset;
-    audioAsset?: main.Asset;
+    style: domain.AlertStyle | null;
+    imageAsset?: domain.Asset;
+    audioAsset?: domain.Asset;
     overlayUrl: string;
-    lastAlert: main.AlertEvent | null;
+    lastAlert: domain.AlertEvent | null;
     onUpdateStyle: (field: Field, value: string | number | boolean) => void;
     onImportAsset: (kind: 'image' | 'sound') => void;
     onClearAsset: (field: 'imageAssetId' | 'soundAssetId') => void;

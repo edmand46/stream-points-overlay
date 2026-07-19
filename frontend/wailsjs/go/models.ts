@@ -1,4 +1,4 @@
-export namespace main {
+export namespace domain {
 	
 	export class AlertStyle {
 	    titleTemplate: string;

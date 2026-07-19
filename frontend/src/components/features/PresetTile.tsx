@@ -1,13 +1,13 @@
 import {Pencil, Settings, Sparkles} from 'lucide-react';
 import {IconButton} from '../primitives/IconButton';
-import {main} from '../../../wailsjs/go/models';
+import {domain} from '../../../wailsjs/go/models';
 
 export function PresetTile({id, title, cost, imageUrl, style, customized, onTest, onEdit, busy}: {
     id: string;
     title: string;
     cost?: number;
     imageUrl?: string;
-    style: main.AlertStyle;
+    style: domain.AlertStyle;
     customized: boolean;
     onTest: (id: string) => void;
     onEdit: (id: string) => void;

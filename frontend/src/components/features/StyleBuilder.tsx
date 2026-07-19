@@ -3,7 +3,7 @@ import {Card} from '../primitives/Card';
 import {ColorField} from '../primitives/ColorField';
 import {Toggle} from '../primitives/Toggle';
 import {AssetSlot} from './AssetSlot';
-import {main} from '../../../wailsjs/go/models';
+import {domain} from '../../../wailsjs/go/models';
 import {Field} from '../../hooks/useAppState';
 
 function formatDuration(ms: number) {
@@ -11,9 +11,9 @@ function formatDuration(ms: number) {
 }
 
 export function StyleBuilder({style, imageAsset, audioAsset, onUpdateStyle, onImportAsset, onClearAsset, busy}: {
-    style: main.AlertStyle;
-    imageAsset?: main.Asset;
-    audioAsset?: main.Asset;
+    style: domain.AlertStyle;
+    imageAsset?: domain.Asset;
+    audioAsset?: domain.Asset;
     onUpdateStyle: (field: Field, value: string | number | boolean) => void;
     onImportAsset: (kind: 'image' | 'sound') => void;
     onClearAsset: (field: 'imageAssetId' | 'soundAssetId') => void;

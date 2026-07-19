@@ -7,10 +7,14 @@ const (
 	TwitchScope      = "channel:read:redemptions"
 	KeyringService   = "StreamPoints Overlay"
 	KeyringTokenUser = "twitch_tokens"
+
+	// DefaultTwitchClientID is a public Twitch application client used for
+	// Device Code Flow when the user has not configured their own Client ID.
+	DefaultTwitchClientID = "73fvyyxlzl8sjdqy57bvd2btrl05yk"
 )
 
 var (
-	AppVersion = "0.1.3"
+	AppVersion = "0.1.4"
 	RepoOwner  = "edmand46"
 	RepoName   = "stream-points-overlay"
 )

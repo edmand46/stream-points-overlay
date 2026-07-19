@@ -1,10 +1,10 @@
 import {Check, Clipboard, ExternalLink, RadioTower} from 'lucide-react';
 import {Modal} from '../primitives/Modal';
 import {Button} from '../primitives/Button';
-import {main} from '../../../wailsjs/go/models';
+import {domain} from '../../../wailsjs/go/models';
 
 export function DeviceAuthModal({device, onClose, onOpenVerification, onCopyDeviceCode, onPollAuth, busy}: {
-    device: main.DeviceAuthSession | null;
+    device: domain.DeviceAuthSession | null;
     onClose: () => void;
     onOpenVerification: () => void;
     onCopyDeviceCode: () => void;

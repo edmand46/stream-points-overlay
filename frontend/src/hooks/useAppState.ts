@@ -14,26 +14,26 @@ import {
     SendTestAlert,
     StartDeviceAuth
 } from '../../wailsjs/go/main/App';
-import {main} from '../../wailsjs/go/models';
+import {domain} from '../../wailsjs/go/models';
 import {EventsOn} from '../../wailsjs/runtime/runtime';
 
-export type Field = keyof main.AlertStyle;
+export type Field = keyof domain.AlertStyle;
 
 export function useAppState() {
-    const [state, setState] = useState<main.AppState | null>(null);
+    const [state, setState] = useState<domain.AppState | null>(null);
     const [editingPreset, setEditingPreset] = useState<string | null>(null);
-    const [device, setDevice] = useState<main.DeviceAuthSession | null>(null);
-    const [update, setUpdate] = useState<main.UpdateResult | null>(null);
+    const [device, setDevice] = useState<domain.DeviceAuthSession | null>(null);
+    const [update, setUpdate] = useState<domain.UpdateResult | null>(null);
     const [message, setMessage] = useState('');
     const [busy, setBusy] = useState(false);
-    const [lastAlert, setLastAlert] = useState<main.AlertEvent | null>(null);
+    const [lastAlert, setLastAlert] = useState<domain.AlertEvent | null>(null);
 
     const savedConfigJSON = useRef<string | null>(null);
 
     useEffect(() => {
         load();
-        const offAlert = EventsOn('alert:received', (event: main.AlertEvent) => setLastAlert(event));
-        const offUpdate = EventsOn('update:available', (result: main.UpdateResult) => setUpdate(result));
+        const offAlert = EventsOn('alert:received', (event: domain.AlertEvent) => setLastAlert(event));
+        const offUpdate = EventsOn('update:available', (result: domain.UpdateResult) => setUpdate(result));
         return () => {
             offAlert();
             offUpdate();
@@ -74,26 +74,26 @@ export function useAppState() {
         }
     }
 
-    async function persist(next: main.AppConfig, ok = 'Saved') {
+    async function persist(next: domain.AppConfig, ok = 'Saved') {
         const saved = await SaveConfig(next);
         savedConfigJSON.current = JSON.stringify(saved.config);
         setState(saved);
         setMessage(ok);
     }
 
-    function patchConfig(patch: Partial<main.AppConfig>) {
+    function patchConfig(patch: Partial<domain.AppConfig>) {
         if (!config) return;
-        setState({...state!, config: {...config, ...patch} as main.AppConfig} as main.AppState);
+        setState({...state!, config: {...config, ...patch} as domain.AppConfig} as domain.AppState);
     }
 
     function updateStyle(field: Field, value: string | number | boolean) {
         if (!config || editingPreset === null || !editingStyle) return;
         if (editingPreset === 'default') {
-            patchConfig({defaultStyle: {...editingStyle, [field]: value} as main.AlertStyle});
+            patchConfig({defaultStyle: {...editingStyle, [field]: value} as domain.AlertStyle});
             return;
         }
         const rewardOverrides = {...config.rewardOverrides};
-        rewardOverrides[editingPreset] = {...editingStyle, [field]: value} as main.AlertStyle;
+        rewardOverrides[editingPreset] = {...editingStyle, [field]: value} as domain.AlertStyle;
         patchConfig({rewardOverrides});
     }
 
@@ -107,12 +107,12 @@ export function useAppState() {
         const asset = await withBusy(() => ImportAsset(kind), kind === 'image' ? 'Image imported' : 'Sound imported');
         const assets = [...config.assets.filter((item) => item.id !== asset.id), asset];
         const field = kind === 'image' ? 'imageAssetId' : 'soundAssetId';
-        const nextConfig = {...config, assets} as main.AppConfig;
+        const nextConfig = {...config, assets} as domain.AppConfig;
         if (editingPreset === 'default') {
-            nextConfig.defaultStyle = {...editingStyle, [field]: asset.id} as main.AlertStyle;
+            nextConfig.defaultStyle = {...editingStyle, [field]: asset.id} as domain.AlertStyle;
         } else {
             nextConfig.rewardOverrides = {...config.rewardOverrides};
-            nextConfig.rewardOverrides[editingPreset] = {...editingStyle, [field]: asset.id} as main.AlertStyle;
+            nextConfig.rewardOverrides[editingPreset] = {...editingStyle, [field]: asset.id} as domain.AlertStyle;
         }
         await persist(nextConfig, kind === 'image' ? 'Image assigned' : 'Sound assigned');
     }
@@ -175,7 +175,7 @@ export function useAppState() {
 
     async function setPrereleaseUpdates(enabled: boolean) {
         if (!config) return;
-        const next = {...config, includePrereleaseUpdates: enabled} as main.AppConfig;
+        const next = {...config, includePrereleaseUpdates: enabled} as domain.AppConfig;
         patchConfig({includePrereleaseUpdates: enabled});
         await withBusy(() => persist(next, 'Update channel saved'));
     }
